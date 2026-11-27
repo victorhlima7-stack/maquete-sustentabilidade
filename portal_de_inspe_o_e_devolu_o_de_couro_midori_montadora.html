@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Qualidade e Devolução de Couro | Montadora &amp; Midori</title>
+  <!-- Carrega fonte Inter e Tailwind CSS via CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configuração de tokens de design para identidade industrial, automotiva e sustentável
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            midori: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            auto: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            slateTech: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ajustes sutis de rolagem e transição visual */
+    html {
+      scroll-behavior: smooth;
+    }
+    .step-badge {
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .step-badge:hover {
+      transform: translateY(-1px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Barra de notificação / feedback não bloqueante (substitui alert/confirm) -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 max-w-md w-full pointer-events-none opacity-0 translate-y-[-12px] transition-all duration-300 no-print">
+    <div id="toastInner" class="pointer-events-auto rounded-2xl shadow-xl border p-4 flex items-start gap-3 bg-white border-slate-200">
+      <div id="toastIcon" class="mt-0.5 shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-midori-100 text-midori-800">i</div>
+      <div class="flex-1 min-w-0">
+        <p id="toastTitle" class="text-sm font-semibold text-slate-900">Aviso do Sistema</p>
+        <p id="toastMessage" class="text-xs text-slate-600 mt-0.5 break-words"></p>
+      </div>
+      <button type="button" onclick="hideToast()" aria-label="Fechar aviso" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Corporativo Principal -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Emblema SVG inspirado na certificação LWG / sustentabilidade Midori e integração automotiva -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-midori-500 via-midori-600 to-auto-700 flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+            <path d="M7 12l3 3 7-7" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-midori-500/20 text-midori-300 border border-midori-500/30">
+              Midori Sustentabilidade • LWG
+            </span>
+            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-auto-600/25 text-blue-200 border border-auto-500/30">
+              Planta Automotiva • CQ Couro
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">
+            Portal de Inspeção Técnica e Devolução de Lotes de Couro
+          </h1>
+          <p class="text-xs text-slate-300">
+            Validação de qualidade automotiva, diagnóstico de falhas e logística reversa via esteira pós-consumo Midori
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicadores rápidos no cabeçalho -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center bg-slate-800/80 p-2 rounded-2xl border border-slate-700/80">
+        <div class="px-2 py-1 rounded-xl bg-slate-900/60">
+          <div id="kpiTotal" class="text-base sm:text-lg font-extrabold text-white">0</div>
+          <div class="text-[11px] text-slate-400">Inspeções</div>
+        </div>
+        <div class="px-2 py-1 rounded-xl bg-slate-900/60">
+          <div id="kpiReprovados" class="text-base sm:text-lg font-extrabold text-rose-400">0</div>
+          <div class="text-[11px] text-slate-400">Devoluções</div>
+        </div>
+        <div class="px-2 py-1 rounded-xl bg-slate-900/60">
+          <div id="kpiRessalvas" class="text-base sm:text-lg font-extrabold text-amber-300">0</div>
+          <div class="text-[11px] text-slate-400">Ressalvas</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <!-- Banner do Fluxo da Maquete (Galpão Midori -> Montadora -> Esteira Pós-Consumo) -->
+    <section aria-label="Fluxo da maquete e logística reversa" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Fluxo Integrado: Estação Midori, Linha Automotiva e Logística Reversa
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Simulação operacional baseada na unidade de reciclagem e couro LWG, área de veículos/exposição e esteira de retorno pós-consumo.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="loadSampleScenario('reprovado')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+            Carregar Cenário: Devolução Crítica
+          </button>
+          <button type="button" onclick="loadSampleScenario('ressalva')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition cursor-pointer">
+            Carregar Cenário: Ressalva Técnica
+          </button>
+          <button type="button" onclick="loadSampleScenario('aprovado')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-midori-50 text-midori-800 hover:bg-midori-100 border border-midori-200 transition cursor-pointer">
+            Carregar Cenário: Lote Aprovado
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 etapas visuais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-4">
+        <div class="step-badge rounded-2xl p-4 bg-midori-50/80 border border-midori-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-midori-800 bg-midori-200/80 px-2.5 py-0.5 rounded-full">ETAPA 01</span>
+            <span class="text-xs font-semibold text-midori-700">Galpão Midori</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Couro LWG &amp; Triagem</p>
+          <p class="text-xs text-slate-600 mt-1">
+            Produção com critérios ambientais, separação de resíduos e rastreabilidade de origem.
+          </p>
+        </div>
+
+        <div class="step-badge rounded-2xl p-4 bg-auto-50/80 border border-auto-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-auto-800 bg-auto-200/80 px-2.5 py-0.5 rounded-full">ETAPA 02</span>
+            <span class="text-xs font-semibold text-auto-700">Montadora</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Recebimento &amp; Inspeção</p>
+          <p class="text-xs text-slate-600 mt-1">
+            Avaliação de bancos, volantes e acabamentos internos antes da montagem veicular.
+          </p>
+        </div>
+
+        <div class="step-badge rounded-2xl p-4 bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-800 bg-slate-200 px-2.5 py-0.5 rounded-full">ETAPA 03</span>
+            <span class="text-xs font-semibold text-slate-700">Diagnóstico</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Apontamento de Falhas</p>
+          <p class="text-xs text-slate-600 mt-1">
+            Identificação de desvios de cor, espessura, aderência, umidade ou certificação.
+          </p>
+        </div>
+
+        <div class="step-badge rounded-2xl p-4 bg-emerald-50/60 border border-emerald-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-emerald-900 bg-emerald-200/80 px-2.5 py-0.5 rounded-full">ETAPA 04</span>
+            <span class="text-xs font-semibold text-emerald-800">Esteira Pós-Consumo</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Devolução &amp; Reciclagem</p>
+          <p class="text-xs text-slate-600 mt-1">
+            Retorno via caminhão e esteira motorizada para reprocessamento ou destinação correta.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade Principal: Formulário de Inspeção/Devolução (Esquerda) e Laudo/Protocolo Gerado (Direita) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- Formulário de Inspeção e Devolução -->
+      <section aria-label="Formulário de análise e devolução de couro" class="xl:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Formulário de Análise e Devolução de Lote</h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Preencha os dados do lote recebido na montadora e marque os erros técnicos observados.
+            </p>
+          </div>
+          <button type="button" onclick="resetForm()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+            Limpar Campos
+          </button>
+        </div>
+
+        <form id="inspectionForm" class="space-y-6" novalidate>
+          <!-- Bloco 1: Identificação do Lote e Aplicação Automotiva -->
+          <div class="space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Identificação do Lote e Aplicação Veicular</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="presetLotSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Selecionar Lote Cadastrado (Opcional)
+                </label>
+                <select id="presetLotSelect" onchange="applyPresetLot(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500 focus:bg-white">
+                  <option value="">-- Escolha um lote de referência --</option>
+                  <option value="MDR-2026-084">MDR-2026-084 • Bancos SUV Série X (LWG Gold)</option>
+                  <option value="MDR-2026-091">MDR-2026-091 • Volante &amp; Console Esportivo (LWG Silver)</option>
+                  <option value="MDR-2026-105">MDR-2026-105 • Painel &amp; Portas Sedan (Pós-Consumo)</option>
+                  <option value="MDR-2026-112">MDR-2026-112 • Apoio de Braço Compacto (LWG Gold)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="lotCode" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Código do Lote <span class="text-rose-600">*</span>
+                </label>
+                <input id="lotCode" name="lotCode" type="text" required placeholder="Ex.: MDR-2026-084" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-midori-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="vehiclePart" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Componente Automotivo <span class="text-rose-600">*</span>
+                </label>
+                <select id="vehiclePart" name="vehiclePart" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500">
+                  <option value="Bancos e Encostos">Bancos e Encostos</option>
+                  <option value="Volante e Coifa">Volante e Coifa</option>
+                  <option value="Painel e Forração de Porta">Painel e Forração de Porta</option>
+                  <option value="Console Central e Apoio">Console Central e Apoio</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="quantityMeters" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Quantidade Recebida (m²) <span class="text-rose-600">*</span>
+                </label>
+                <input id="quantityMeters" name="quantityMeters" type="number" step="0.5" min="1" max="5000" value="120" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-midori-500" />
+              </div>
+
+              <div>
+                <label for="lwgStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Certificação / Origem Midori
+                </label>
+                <select id="lwgStatus" name="lwgStatus" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500">
+                  <option value="LWG Gold - Rastreável">LWG Gold - Rastreável</option>
+                  <option value="LWG Silver - Rastreável">LWG Silver - Rastreável</option>
+                  <option value="Pós-Consumo Reprocessado">Pós-Consumo Reprocessado</option>
+                  <option value="Documentação Pendente">Documentação Pendente</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inspectorName" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Inspetor / Engenheiro da Montadora <span class="text-rose-600">*</span>
+                </label>
+                <input id="inspectorName" name="inspectorName" type="text" required placeholder="Ex.: Mariana Souza - CQ Automotivo" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-midori-500" />
+              </div>
+
+              <div>
+                <label for="measuredThickness" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Espessura Média Medida (mm) — Padrão: 1.0 a 1.3 mm
+                </label>
+                <input id="measuredThickness" name="measuredThickness" type="number" step="0.05" min="0.2" max="4.0" value="1.15" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-midori-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 2: Erros / Falhas Técnicas Possíveis no Couro -->
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                2. Diagnóstico de Erros e Não Conformidades no Couro
+              </h3>
+              <span id="selectedDefectsCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                0 falha(s) marcada(s)
+              </span>
+            </div>
+
+            <div id="defectsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Preenchido dinamicamente via JavaScript para manter clareza e consistência -->
+            </div>
+          </div>
+
+          <!-- Bloco 3: Destino de Logística Reversa e Observações Técnicas -->
+          <div class="space-y-4 pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              3. Destino de Logística Reversa e Parecer Técnico
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="returnDestination" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Rota / Destino na Midori
+                </label>
+                <select id="returnDestination" name="returnDestination" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500">
+                  <option value="Esteira Pós-Consumo -> Estação de Triagem Midori">Esteira Pós-Consumo → Estação de Triagem Midori</option>
+                  <option value="Galpão de Reciclagem &amp; Couro LWG (Reprocessamento)">Galpão de Reciclagem &amp; Couro LWG (Reprocessamento)</option>
+                  <option value="Núcleo de Resíduos Orgânicos / Recicláveis (Coleta Seletiva)">Núcleo de Resíduos Orgânicos / Recicláveis (Coleta Seletiva)</option>
+                  <option value="Auditoria Conjunta Montadora + Midori">Auditoria Conjunta Montadora + Midori</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="transportMode" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Meio de Movimentação
+                </label>
+                <select id="transportMode" name="transportMode" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500">
+                  <option value="Caminhão de Logística Reversa + Esteira Motorizada">Caminhão de Logística Reversa + Esteira Motorizada</option>
+                  <option value="Esteira Pós-Consumo Interna (Linha de Retorno)">Esteira Pós-Consumo Interna (Linha de Retorno)</option>
+                  <option value="Transferência Programada entre Plantas">Transferência Programada entre Plantas</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="technicalNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Observações da Montadora para a Equipe Midori
+              </label>
+              <textarea id="technicalNotes" name="technicalNotes" rows="3" placeholder="Descreva detalhes visuais, medições em pontos específicos das peles ou instruções para triagem na esteira pós-consumo..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-midori-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Ações do Formulário -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" class="flex-1 bg-auto-700 hover:bg-auto-800 text-white font-semibold py-3 px-5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Executar Análise e Gerar Protocolo</span>
+            </button>
+            <button type="button" onclick="simulateQuickReturn()" class="sm:w-auto bg-midori-700 hover:bg-midori-800 text-white font-semibold py-3 px-5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Registrar Devolução Direta</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Painel de Resultado da Inspeção e Protocolo de Devolução -->
+      <aside aria-label="Laudo técnico e protocolo de devolução" class="xl:col-span-5 space-y-6">
+        <div id="reportCard" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7">
+          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Laudo da Montadora</span>
+              <h2 class="text-lg font-bold text-slate-900">Resultado da Análise e Devolução</h2>
+            </div>
+            <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+              Aguardando Análise
+            </span>
+          </div>
+
+          <div id="reportContent" class="space-y-4 text-sm text-slate-600">
+            <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-6 text-center">
+              <p class="font-semibold text-slate-800">Nenhuma análise emitida ainda neste momento</p>
+              <p class="text-xs text-slate-500 mt-1">
+                Selecione ou preencha um lote de couro ao lado e clique em <strong>Executar Análise e Gerar Protocolo</strong> para visualizar o parecer da montadora e o encaminhamento para a Midori.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartão de Referência Rápida dos Erros no Couro -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-sm">
+          <h3 class="text-sm font-bold text-midori-300 uppercase tracking-wider">
+            Guia Rápido • Critérios da Montadora
+          </h3>
+          <p class="text-xs text-slate-300 mt-1">
+            Falhas críticas ou múltiplas não conformidades acionam automaticamente o fluxo de devolução para a <strong>esteira pós-consumo</strong> e triagem ambiental da Midori.
+          </p>
+          <ul class="mt-4 space-y-2.5 text-xs text-slate-200">
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400 mt-1.5 shrink-0"></span>
+              <span><strong>Crítico (Devolução Imediata):</strong> Falha de aderência no acabamento, umidade/mofo, ou divergência de certificação LWG / rastreabilidade.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-300 mt-1.5 shrink-0"></span>
+              <span><strong>Moderado (Ressalva ou Devolução):</strong> Variação de tonalidade no tingimento, espessura fora de 1.0–1.3 mm ou cicatrizes/marcas superficiais.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-midori-400 mt-1.5 shrink-0"></span>
+              <span><strong>Economia Circular:</strong> Itens devolvidos seguem rastreados até a esteira pós-consumo e galpão de reciclagem Midori.</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Histórico de Devoluções e Inspeções (Persistido em localStorage) -->
+    <section aria-label="Histórico de devoluções e inspeções" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Histórico de Inspeções e Protocolos de Devolução</h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Registros salvos localmente no navegador com filtro por status, busca por lote ou componente e visualização detalhada.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <input id="searchHistory" type="search" oninput="renderHistory()" placeholder="Buscar lote, peça ou protocolo..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500" />
+
+          <select id="filterStatus" onchange="renderHistory()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-midori-500">
+            <option value="ALL">Todos os status</option>
+            <option value="REPROVADO_DEVOLUCAO">Reprovado / Devolução</option>
+            <option value="APROVADO_RESSALVAS">Aprovado com Ressalvas</option>
+            <option value="APROVADO">Aprovado</option>
+          </select>
+
+          <button type="button" onclick="exportHistoryJson()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+            Exportar JSON
+          </button>
+          <button type="button" onclick="clearHistoryRecords()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+            Limpar Histórico
+          </button>
+        </div>
+      </div>
+
+      <div id="historyContainer" class="mt-5 space-y-3">
+        <!-- Renderizado via JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Detalhes do Protocolo -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-midori-700">Detalhes do Registro</span>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mt-0.5">Protocolo</h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" aria-label="Fechar janela de detalhes" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="modalBody" class="space-y-4 text-sm text-slate-700"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-auto-50 text-auto-800 hover:bg-auto-100 border border-auto-200 transition cursor-pointer">
+          Imprimir / Salvar PDF
+        </button>
+        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>
+        Simulador Corporativo • Integração Montadora Automotiva &amp; Empresa <strong>Midori</strong> (Sustentabilidade, LWG e Esteira Pós-Consumo).
+      </p>
+      <p>Dados de demonstração armazenados localmente no navegador.</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Catálogo de falhas técnicas possíveis no couro automotivo durante a inspeção da montadora.
+     * Cada falha possui severidade ('CRITICA' ou 'MODERADA'), descrição técnica e recomendação de ação.
+     */
+    const DEFECT_CATALOG = [
+      {
+        id: 'variacao_tonalidade',
+        label: 'Variação de tonalidade / tingimento',
+        severity: 'MODERADA',
+        points: 35,
+        summary: 'Diferença perceptível de cor entre peles ou painéis em relação ao padrão aprovado da montadora.',
+        action: 'Segregar para triagem cromática ou devolução ao curtume/galpão Midori para reajuste de banho.'
+      },
+      {
+        id: 'espessura_irregular',
+        label: 'Espessura irregular da pele',
+        severity: 'MODERADA',
+        points: 35,
+        summary: 'Medição fora da faixa nominal (1,0 mm a 1,3 mm), comprometendo costura, relevo ou encaixe.',
+        action: 'Encaminhar para redivisão/recalibração de espessura ou devolver via esteira pós-consumo.'
+      },
+      {
+        id: 'cicatrizes_marcas',
+        label: 'Cicatrizes, arranhões ou marcas superficiais',
+        severity: 'MODERADA',
+        points: 30,
+        summary: 'Marcas naturais acentuadas ou danos mecânicos em áreas visíveis de assentos e volantes.',
+        action: 'Reclassificar para peças de menor exigência visual ou devolver ao fluxo de reaproveitamento.'
+      },
+      {
+        id: 'falha_aderencia',
+        label: 'Falha de aderência / descascamento do acabamento',
+        severity: 'CRITICA',
+        points: 65,
+        summary: 'Baixa fixação do acabamento superficial ou desprendimento em teste de abrasão/fita.',
+        action: 'Devolução obrigatória imediata: risco de falha prematura no interior do veículo.'
+      },
+      {
+        id: 'umidade_armazenamento',
+        label: 'Umidade excessiva / odor / armazenamento inadequado',
+        severity: 'CRITICA',
+        points: 70,
+        summary: 'Indícios de umidade elevada, manchas de água ou acondicionamento impróprio no transporte.',
+        action: 'Bloquear lote e enviar à esteira pós-consumo / triagem ambiental para avaliação sanitária e de fibra.'
+      },
+      {
+        id: 'divergencia_lwg_rastreio',
+        label: 'Divergência de certificação LWG / rastreabilidade',
+        severity: 'CRITICA',
+        points: 75,
+        summary: 'Inconsistência documental no certificado Leather Working Group ou na cadeia pós-consumo.',
+        action: 'Bloquear aplicação na linha automotiva e devolver para regularização documental junto à Midori.'
+      }
+    ];
+
+    /**
+     * Lotes pré-configurados para facilitar testes rápidos da simulação.
+     */
+    const PRESET_LOTS = {
+      'MDR-2026-084': {
+        lotCode: 'MDR-2026-084',
+        vehiclePart: 'Bancos e Encostos',
+        quantityMeters: 140,
+        lwgStatus: 'LWG Gold - Rastreável',
+        measuredThickness: 1.15,
+        defects: []
+      },
+      'MDR-2026-091': {
+        lotCode: 'MDR-2026-091',
+        vehiclePart: 'Volante e Coifa',
+        quantityMeters: 65,
+        lwgStatus: 'LWG Silver - Rastreável',
+        measuredThickness: 1.42,
+        defects: ['espessura_irregular', 'variacao_tonalidade']
+      },
+      'MDR-2026-105': {
+        lotCode: 'MDR-2026-105',
+        vehiclePart: 'Painel e Forração de Porta',
+        quantityMeters: 95,
+        lwgStatus: 'Pós-Consumo Reprocessado',
+        measuredThickness: 0.90,
+        defects: ['falha_aderencia', 'umidade_armazenamento']
+      },
+      'MDR-2026-112': {
+        lotCode: 'MDR-2026-112',
+        vehiclePart: 'Console Central e Apoio',
+        quantityMeters: 50,
+        lwgStatus: 'Documentação Pendente',
+        measuredThickness: 1.10,
+        defects: ['divergencia_lwg_rastreio', 'cicatrizes_marcas']
+      }
+    };
+
+    const STORAGE_KEY = 'midori_montadora_devolucoes_v1';
+    let recordsState = [];
+    let currentReport = null;
+    let toastTimeout = null;
+
+    /**
+     * Exibe notificação visual não bloqueante no canto superior direito.
+     */
+    function showToast(title, message, tone = 'info') {
+      try {
+        const banner = document.getElementById('toastBanner');
+        const inner = document.getElementById('toastInner');
+        const icon = document.getElementById('toastIcon');
+        const titleEl = document.getElementById('toastTitle');
+        const msgEl = document.getElementById('toastMessage');
+
+        const styles = {
+          info: {
+            border: 'border-auto-200',
+            iconBg: 'bg-auto-100 text-auto-800',
+            symbol: 'i'
+          },
+          success: {
+            border: 'border-midori-200',
+            iconBg: 'bg-midori-100 text-midori-800',
+            symbol: '✓'
+          },
+          warning: {
+            border: 'border-amber-200',
+            iconBg: 'bg-amber-100 text-amber-800',
+            symbol: '!'
+          },
+          danger: {
+            border: 'border-rose-200',
+            iconBg: 'bg-rose-100 text-rose-800',
+            symbol: '✕'
+          }
+        };
+
+        const chosen = styles[tone] || styles.info;
+        inner.className = `pointer-events-auto rounded-2xl shadow-xl border p-4 flex items-start gap-3 bg-white ${chosen.border}`;
+        icon.className = `mt-0.5 shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${chosen.iconBg}`;
+        icon.textContent = chosen.symbol;
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+
+        banner.classList.remove('opacity-0', 'translate-y-[-12px]');
+        banner.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(hideToast, 4200);
+      } catch (err) {
+        console.error('Erro ao exibir notificação:', err);
+      }
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      banner.classList.remove('opacity-100', 'translate-y-0');
+      banner.classList.add('opacity-0', 'translate-y-[-12px]');
+    }
+
+    /**
+     * Escapa caracteres HTML para evitar injeção em textos dinâmicos.
+     */
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Renderiza os checkboxes das falhas técnicas possíveis no couro.
+     */
+    function renderDefectOptions() {
+      const container = document.getElementById('defectsContainer');
+      if (!container) return;
+
+      container.innerHTML = DEFECT_CATALOG.map((defect) => {
+        const isCritical = defect.severity === 'CRITICA';
+        const badgeClass = isCritical
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+        const severityLabel = isCritical ? 'Crítica' : 'Moderada';
+
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 transition cursor-pointer select-none">
+            <input
+              type="checkbox"
+              name="defects"
+              value="${defect.id}"
+              onchange="updateDefectsCounter()"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-auto-700 focus:ring-midori-500 cursor-pointer"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs sm:text-sm font-semibold text-slate-900">${escapeHtml(defect.label)}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${badgeClass}">
+                  ${severityLabel}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(defect.summary)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      updateDefectsCounter();
+    }
+
+    /**
+     * Atualiza contador visual de falhas marcadas.
+     */
+    function updateDefectsCounter() {
+      const checked = getSelectedDefectIds();
+      const badge = document.getElementById('selectedDefectsCount');
+      if (!badge) return;
+
+      badge.textContent = `${checked.length} falha(s) marcada(s)`;
+      if (checked.length === 0) {
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
+      } else {
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+      }
+    }
+
+    function getSelectedDefectIds() {
+      return Array.from(document.querySelectorAll('input[name="defects"]:checked')).map((el) => el.value);
+    }
+
+    function setSelectedDefectIds(ids = []) {
+      const set = new Set(ids);
+      document.querySelectorAll('input[name="defects"]').forEach((el) => {
+        el.checked = set.has(el.value);
+      });
+      updateDefectsCounter();
+    }
+
+    /**
+     * Aplica dados de um lote pré-cadastrado ao formulário.
+     */
+    function applyPresetLot(code) {
+      if (!code || !PRESET_LOTS[code]) return;
+      const lot = PRESET_LOTS[code];
+      document.getElementById('lotCode').value = lot.lotCode;
+      document.getElementById('vehiclePart').value = lot.vehiclePart;
+      document.getElementById('quantityMeters').value = lot.quantityMeters;
+      document.getElementById('lwgStatus').value = lot.lwgStatus;
+      document.getElementById('measuredThickness').value = lot.measuredThickness;
+      setSelectedDefectIds(lot.defects);
+      showToast('Lote Carregado', `Dados do lote ${lot.lotCode} preenchidos no formulário.`, 'info');
+    }
+
+    /**
+     * Carrega cenários completos de demonstração (Devolução Crítica, Ressalva, Aprovado).
+     */
+    function loadSampleScenario(type) {
+      if (type === 'reprovado') {
+        document.getElementById('presetLotSelect').value = 'MDR-2026-105';
+        document.getElementById('lotCode').value = 'MDR-2026-105';
+        document.getElementById('vehiclePart').value = 'Painel e Forração de Porta';
+        document.getElementById('quantityMeters').value = 95;
+        document.getElementById('lwgStatus').value = 'Pós-Consumo Reprocessado';
+        document.getElementById('measuredThickness').value = 0.88;
+        document.getElementById('inspectorName').value = 'Carlos Henrique - Engenharia da Qualidade';
+        document.getElementById('returnDestination').value = 'Esteira Pós-Consumo -> Estação de Triagem Midori';
+        document.getElementById('transportMode').value = 'Caminhão de Logística Reversa + Esteira Motorizada';
+        document.getElementById('technicalNotes').value = 'Detectada perda de aderência no revestimento superficial em 3 peles e espessura abaixo de 1,0 mm. Lote encaminhado para devolução via esteira pós-consumo.';
+        setSelectedDefectIds(['falha_aderencia', 'espessura_irregular', 'umidade_armazenamento']);
+        showToast('Cenário Carregado', 'Simulação de devolução crítica pronta para análise.', 'danger');
+      } else if (type === 'ressalva') {
+        document.getElementById('presetLotSelect').value = 'MDR-2026-091';
+        document.getElementById('lotCode').value = 'MDR-2026-091';
+        document.getElementById('vehiclePart').value = 'Volante e Coifa';
+        document.getElementById('quantityMeters').value = 65;
+        document.getElementById('lwgStatus').value = 'LWG Silver - Rastreável';
+        document.getElementById('measuredThickness').value = 1.18;
+        document.getElementById('inspectorName').value = 'Fernanda Lima - Controle de Qualidade';
+        document.getElementById('returnDestination').value = 'Auditoria Conjunta Montadora + Midori';
+        document.getElementById('transportMode').value = 'Transferência Programada entre Plantas';
+        document.getElementById('technicalNotes').value = 'Leve variação tonal entre duas peles; sem comprometimento estrutural. Aprovado com ressalva para lotes não visíveis em sequência.';
+        setSelectedDefectIds(['variacao_tonalidade']);
+        showToast('Cenário Carregado', 'Simulação de aprovação com ressalva carregada.', 'warning');
+      } else {
+        document.getElementById('presetLotSelect').value = 'MDR-2026-084';
+        document.getElementById('lotCode').value = 'MDR-2026-084';
+        document.getElementById('vehiclePart').value = 'Bancos e Encostos';
+        document.getElementById('quantityMeters').value = 140;
+        document.getElementById('lwgStatus').value = 'LWG Gold - Rastreável';
+        document.getElementById('measuredThickness').value = 1.15;
+        document.getElementById('inspectorName').value = 'Rafael Almeida - Auditoria de Materiais';
+        document.getElementById('returnDestination').value = 'Galpão de Reciclagem & Couro LWG (Reprocessamento)';
+        document.getElementById('transportMode').value = 'Esteira Pós-Consumo Interna (Linha de Retorno)';
+        document.getElementById('technicalNotes').value = 'Lote em conformidade com os padrões da montadora e certificação LWG Gold. Retalhos de corte seguem para o fluxo sustentável Midori.';
+        setSelectedDefectIds([]);
+        showToast('Cenário Carregado', 'Simulação de lote aprovado carregada.', 'success');
+      }
+    }
+
+    /**
+     * Limpa os campos do formulário.
+     */
+    function resetForm() {
+      document.getElementById('inspectionForm').reset();
+      document.getElementById('presetLotSelect').value = '';
+      setSelectedDefectIds([]);
+      showToast('Formulário Limpo', 'Todos os campos foram redefinidos.', 'info');
+    }
+
+    /**
+     * Calcula o resultado técnico da inspeção com base nas falhas selecionadas e espessura.
+     */
+    function evaluateInspection(formData, forceReturn = false) {
+      const defects = DEFECT_CATALOG.filter((d) => formData.defectIds.includes(d.id));
+      const thickness = parseFloat(formData.measuredThickness);
+      const outOfThicknessSpec = !Number.isNaN(thickness) && (thickness < 1.0 || thickness > 1.3);
+
+      // Se a espessura estiver fora da faixa nominal e ainda não marcada, registra alerta técnico automático
+      const autoThicknessWarning = outOfThicknessSpec && !formData.defectIds.includes('espessura_irregular');
+
+      const hasCritical = defects.some((d) => d.severity === 'CRITICA');
+      let riskScore = defects.reduce((acc, item) => acc + item.points, 0);
+      if (autoThicknessWarning) {
+        riskScore += 25;
+      }
+      riskScore = Math.min(100, riskScore);
+
+      let statusCode = 'APROVADO';
+      let statusLabel = 'Aprovado';
+      let recommendation = 'Lote liberado para linha de montagem automotiva. Sobras de corte devem seguir para a esteira pós-consumo e reciclagem Midori.';
+
+      if (forceReturn || hasCritical || riskScore >= 60) {
+        statusCode = 'REPROVADO_DEVOLUCAO';
+        statusLabel = 'Reprovado • Devolução';
+        recommendation = 'Lote bloqueado para montagem. Acionada devolução formal e logística reversa via esteira pós-consumo / transporte para triagem e reprocessamento na Midori.';
+      } else if (defects.length > 0 || autoThicknessWarning || riskScore > 0) {
+        statusCode = 'APROVADO_RESSALVAS';
+        statusLabel = 'Aprovado com Ressalvas';
+        recommendation = 'Lote liberado sob restrição técnica da montadora. Registrar rastreabilidade do lote e comunicar a equipe Midori para ajuste preventivo.';
+      }
+
+      const now = new Date();
+      const protocol = `DEV-MDR-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      return {
+        id: `${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+        protocol,
+        createdAt: now.toLocaleString('pt-BR'),
+        lotCode: formData.lotCode.trim().toUpperCase(),
+        vehiclePart: formData.vehiclePart,
+        quantityMeters: Number(formData.quantityMeters),
+        lwgStatus: formData.lwgStatus,
+        inspectorName: formData.inspectorName.trim(),
+        measuredThickness: Number.isNaN(thickness) ? null : thickness,
+        autoThicknessWarning,
+        defects,
+        riskScore,
+        statusCode,
+        statusLabel,
+        recommendation,
+        returnDestination: formData.returnDestination,
+        transportMode: formData.transportMode,
+        technicalNotes: formData.technicalNotes.trim() || 'Sem observações adicionais registradas.'
+      };
+    }
+
+    /**
+     * Renderiza o laudo da montadora e o protocolo de devolução no painel lateral.
+     */
+    function renderReport(report) {
+      currentReport = report;
+      const badge = document.getElementById('statusBadge');
+      const content = document.getElementById('reportContent');
+
+      if (!report || !badge || !content) return;
+
+      const badgeStyles = {
+        REPROVADO_DEVOLUCAO: 'bg-rose-100 text-rose-800 border-rose-200',
+        APROVADO_RESSALVAS: 'bg-amber-100 text-amber-900 border-amber-200',
+        APROVADO: 'bg-midori-100 text-midori-800 border-midori-200'
+      };
+
+      const bannerStyles = {
+        REPROVADO_DEVOLUCAO: 'bg-rose-50 border-rose-200 text-rose-950',
+        APROVADO_RESSALVAS: 'bg-amber-50 border-amber-200 text-amber-950',
+        APROVADO: 'bg-midori-50 border-midori-200 text-midori-950'
+      };
+
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold border ${badgeStyles[report.statusCode] || badgeStyles.APROVADO}`;
+      badge.textContent = report.statusLabel;
+
+      const defectsHtml = report.defects.length > 0
+        ? `
+          <ul class="space-y-2 mt-2">
+            ${report.defects.map((d) => `
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(d.label)}</span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${d.severity === 'CRITICA' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+                    ${d.severity === 'CRITICA' ? 'Crítica' : 'Moderada'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(d.action)}</p>
+              </li>
+            `).join('')}
+          </ul>
+        `
+        : `<p class="text-xs text-slate-500 mt-1">Nenhuma falha manual marcada na inspeção visual/técnica.</p>`;
+
+      const thicknessNote = report.autoThicknessWarning
+        ? `<p class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 mt-2">
+             Atenção: Espessura medida (${report.measuredThickness.toFixed(2)} mm) fora da faixa nominal (1,00–1,30 mm).
+           </p>`
+        : '';
+
+      content.innerHTML = `
+        <div class="rounded-2xl border p-4 ${bannerStyles[report.statusCode] || bannerStyles.APROVADO}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold tracking-wide">PROTOCOLO: ${escapeHtml(report.protocol)}</span>
+            <span class="text-xs font-bold">Índice de Risco: ${report.riskScore}/100</span>
+          </div>
+          <p class="text-xs mt-1.5 leading-relaxed font-medium">${escapeHtml(report.recommendation)}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-400 block">Lote &amp; Peça</span>
+            <strong class="text-slate-900">${escapeHtml(report.lotCode)}</strong>
+            <div class="text-slate-600 mt-0.5">${escapeHtml(report.vehiclePart)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-400 block">Volume &amp; Origem</span>
+            <strong class="text-slate-900">${report.quantityMeters} m²</strong>
+            <div class="text-slate-600 mt-0.5">${escapeHtml(report.lwgStatus)}</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Encaminhamento Midori</div>
+          <p class="font-bold text-slate-900">${escapeHtml(report.returnDestination)}</p>
+          <p class="text-slate-600">Meio: ${escapeHtml(report.transportMode)}</p>
+          <p class="text-slate-500">Inspetor: ${escapeHtml(report.inspectorName)} • ${escapeHtml(report.createdAt)}</p>
+        </div>
+
+        ${thicknessNote}
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Falhas Apontadas (${report.defects.length})</div>
+          ${defectsHtml}
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <span class="font-bold text-slate-800 block mb-0.5">Parecer / Observações:</span>
+          <p class="text-slate-600">${escapeHtml(report.technicalNotes)}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1 no-print">
+          <button type="button" onclick="copyProtocolText()" class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+            Copiar Resumo do Protocolo
+          </button>
+          <button type="button" onclick="openDetailModalById('${escapeHtml(report.id)}')" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-auto-600 hover:bg-auto-700 text-white transition cursor-pointer">
+            Visualizar / Imprimir
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * Copia o resumo do protocolo para a área de transferência usando fallback compatível com iframe.
+     */
+    function copyProtocolText() {
+      if (!currentReport) return;
+      const summary = [
+        `PROTOCOLO: ${currentReport.protocol}`,
+        `LOTE: ${currentReport.lotCode} (${currentReport.vehiclePart})`,
+        `STATUS: ${currentReport.statusLabel} | RISCO: ${currentReport.riskScore}/100`,
+        `DESTINO MIDORI: ${currentReport.returnDestination}`,
+        `FALHAS: ${currentReport.defects.map((d) => d.label).join(', ') || 'Nenhuma'}`,
+        `RECOMENDACAO: ${currentReport.recommendation}`
+      ].join('\n');
+
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = summary;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'absolute';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Copiado', `Resumo do protocolo ${currentReport.protocol} copiado.`, 'success');
+      } catch (err) {
+        showToast('Aviso', 'Não foi possível copiar automaticamente neste ambiente.', 'warning');
+      }
+    }
+
+    /**
+     * Coleta e valida os dados do formulário.
+     */
+    function collectFormData() {
+      const lotCode = document.getElementById('lotCode').value.trim();
+      const vehiclePart = document.getElementById('vehiclePart').value;
+      const quantityMeters = document.getElementById('quantityMeters').value;
+      const lwgStatus = document.getElementById('lwgStatus').value;
+      const inspectorName = document.getElementById('inspectorName').value.trim();
+      const measuredThickness = document.getElementById('measuredThickness').value;
+      const returnDestination = document.getElementById('returnDestination').value;
+      const transportMode = document.getElementById('transportMode').value;
+      const technicalNotes = document.getElementById('technicalNotes').value;
+      const defectIds = getSelectedDefectIds();
+
+      if (!lotCode) {
+        showToast('Campo Obrigatório', 'Informe o código do lote de couro antes de continuar.', 'warning');
+        document.getElementById('lotCode').focus();
+        return null;
+      }
+      if (!inspectorName) {
+        showToast('Campo Obrigatório', 'Informe o nome do inspetor ou responsável técnico.', 'warning');
+        document.getElementById('inspectorName').focus();
+        return null;
+      }
+      if (!quantityMeters || Number(quantityMeters) <= 0) {
+        showToast('Quantidade Inválida', 'Informe uma metragem válida (maior que zero).', 'warning');
+        document.getElementById('quantityMeters').focus();
+        return null;
+      }
+
+      return {
+        lotCode,
+        vehiclePart,
+        quantityMeters,
+        lwgStatus,
+        inspectorName,
+        measuredThickness,
+        returnDestination,
+        transportMode,
+        technicalNotes,
+        defectIds
+      };
+    }
+
+    /**
+     * Processa submissão normal de análise/inspeção.
+     */
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const data = collectFormData();
+      if (!data) return;
+
+      const report = evaluateInspection(data, false);
+      saveAndRefresh(report);
+    }
+
+    /**
+     * Registra uma devolução direta para a esteira pós-consumo / Midori.
+     */
+    function simulateQuickReturn() {
+      const data = collectFormData();
+      if (!data) return;
+
+      if (data.defectIds.length === 0) {
+        data.defectIds = ['variacao_tonalidade'];
+        setSelectedDefectIds(data.defectIds);
+      }
+
+      const report = evaluateInspection(data, true);
+      saveAndRefresh(report);
+    }
+
+    /**
+     * Salva registro no estado e localStorage, atualiza KPIs e lista.
+     */
+    function saveAndRefresh(report) {
+      recordsState.unshift(report);
+      persistRecords();
+      renderReport(report);
+      updateKpis();
+      renderHistory();
+
+      const tone = report.statusCode === 'REPROVADO_DEVOLUCAO'
+        ? 'danger'
+        : report.statusCode === 'APROVADO_RESSALVAS'
+          ? 'warning'
+          : 'success';
+
+      showToast(
+        `${report.statusLabel} (${report.protocol})`,
+        `Lote ${report.lotCode} registrado com destino a: ${report.returnDestination}.`,
+        tone
+      );
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recordsState));
+      } catch (err) {
+        console.error('Erro ao salvar no localStorage:', err);
+      }
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            recordsState = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao ler histórico do localStorage:', err);
+      }
+
+      // Registros iniciais de exemplo para demonstrar o histórico na abertura do portal
+      recordsState = [
+        {
+          id: 'seed-1',
+          protocol: 'DEV-MDR-20261127-4812',
+          createdAt: '27/11/2026 14:20:00',
+          lotCode: 'MDR-2026-105',
+          vehiclePart: 'Painel e Forração de Porta',
+          quantityMeters: 95,
+          lwgStatus: 'Pós-Consumo Reprocessado',
+          inspectorName: 'Carlos Henrique - Engenharia da Qualidade',
+          measuredThickness: 0.88,
+          autoThicknessWarning: true,
+          defects: [DEFECT_CATALOG[3], DEFECT_CATALOG[4]],
+          riskScore: 100,
+          statusCode: 'REPROVADO_DEVOLUCAO',
+          statusLabel: 'Reprovado • Devolução',
+          recommendation: 'Lote bloqueado para montagem. Acionada devolução formal e logística reversa via esteira pós-consumo / transporte para triagem e reprocessamento na Midori.',
+          returnDestination: 'Esteira Pós-Consumo -> Estação de Triagem Midori',
+          transportMode: 'Caminhão de Logística Reversa + Esteira Motorizada',
+          technicalNotes: 'Falha de aderência e umidade detectada no recebimento. Enviado de volta pela esteira pós-consumo.'
+        },
+        {
+          id: 'seed-2',
+          protocol: 'DEV-MDR-20261127-3190',
+          createdAt: '27/11/2026 11:05:00',
+          lotCode: 'MDR-2026-091',
+          vehiclePart: 'Volante e Coifa',
+          quantityMeters: 65,
+          lwgStatus: 'LWG Silver - Rastreável',
+          inspectorName: 'Fernanda Lima - Controle de Qualidade',
+          measuredThickness: 1.15,
+          autoThicknessWarning: false,
+          defects: [DEFECT_CATALOG[0]],
+          riskScore: 35,
+          statusCode: 'APROVADO_RESSALVAS',
+          statusLabel: 'Aprovado com Ressalvas',
+          recommendation: 'Lote liberado sob restrição técnica da montadora. Registrar rastreabilidade do lote e comunicar a equipe Midori para ajuste preventivo.',
+          returnDestination: 'Auditoria Conjunta Montadora + Midori',
+          transportMode: 'Transferência Programada entre Plantas',
+          technicalNotes: 'Pequena variação de tonalidade entre duas peles; sem impacto funcional.'
+        }
+      ];
+      persistRecords();
+    }
+
+    function updateKpis() {
+      const total = recordsState.length;
+      const reprovados = recordsState.filter((r) => r.statusCode === 'REPROVADO_DEVOLUCAO').length;
+      const ressalvas = recordsState.filter((r) => r.statusCode === 'APROVADO_RESSALVAS').length;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiReprovados').textContent = reprovados;
+      document.getElementById('kpiRessalvas').textContent = ressalvas;
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyContainer');
+      const query = (document.getElementById('searchHistory')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatus')?.value || 'ALL';
+
+      const filtered = recordsState.filter((item) => {
+        const matchesStatus = statusFilter === 'ALL' || item.statusCode === statusFilter;
+        const haystack = `${item.protocol} ${item.lotCode} ${item.vehiclePart} ${item.inspectorName} ${item.returnDestination}`.toLowerCase();
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700">Nenhum registro encontrado para o filtro atual.</p>
+            <p class="text-xs text-slate-500 mt-1">Ajuste a busca ou registre uma nova inspeção no formulário acima.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const pillMap = {
+        REPROVADO_DEVOLUCAO: 'bg-rose-100 text-rose-800 border-rose-200',
+        APROVADO_RESSALVAS: 'bg-amber-100 text-amber-900 border-amber-200',
+        APROVADO: 'bg-midori-100 text-midori-800 border-midori-200'
+      };
+
+      container.innerHTML = filtered.map((item) => {
+        const defectNames = item.defects && item.defects.length > 0
+          ? item.defects.map((d) => escapeHtml(d.label)).join(' • ')
+          : 'Sem falhas marcadas';
+
+        return `
+          <div class="rounded-2xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 transition">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.protocol)}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${pillMap[item.statusCode] || pillMap.APROVADO}">
+                  ${escapeHtml(item.statusLabel)}
+                </span>
+                <span class="text-xs text-slate-500">${escapeHtml(item.createdAt)}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">
+                Lote <span class="text-auto-800">${escapeHtml(item.lotCode)}</span> — ${escapeHtml(item.vehiclePart)} (${item.quantityMeters} m²)
+              </p>
+              <p class="text-xs text-slate-600 truncate">
+                <strong>Falhas:</strong> ${defectNames}
+              </p>
+              <p class="text-xs text-midori-800 font-medium">
+                Destino: ${escapeHtml(item.returnDestination)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 no-print">
+              <button type="button" onclick="openDetailModalById('${escapeHtml(item.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition cursor-pointer">
+                Detalhes
+              </button>
+              <button type="button" onclick="deleteRecordById('${escapeHtml(item.id)}')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDetailModalById(id) {
+      const record = recordsState.find((r) => r.id === id) || (currentReport && currentReport.id === id ? currentReport : null);
+      if (!record) return;
+
+      document.getElementById('modalTitle').textContent = `${record.protocol} • ${record.statusLabel}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-400 block">Lote</span>
+            <strong class="text-sm text-slate-900">${escapeHtml(record.lotCode)}</strong>
+            <div class="text-slate-600 mt-0.5">Peça: ${escapeHtml(record.vehiclePart)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-400 block">Qualidade &amp; Certificação</span>
+            <strong class="text-sm text-slate-900">Risco ${record.riskScore}/100 • ${record.quantityMeters} m²</strong>
+            <div class="text-slate-600 mt-0.5">${escapeHtml(record.lwgStatus)}</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-midori-50/70 border border-midori-200 text-xs space-y-1">
+          <div class="font-bold text-midori-900 uppercase tracking-wider text-[10px]">Logística Reversa Midori</div>
+          <p class="font-semibold text-slate-900">${escapeHtml(record.returnDestination)}</p>
+          <p class="text-slate-700">Transporte / Esteira: ${escapeHtml(record.transportMode)}</p>
+          <p class="text-slate-700 mt-1">${escapeHtml(record.recommendation)}</p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Falhas Registradas</h4>
+          ${record.defects && record.defects.length > 0
+            ? `<ul class="space-y-2">
+                ${record.defects.map((d) => `
+                  <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <strong class="text-slate-900">${escapeHtml(d.label)}</strong> (${d.severity === 'CRITICA' ? 'Crítica' : 'Moderada'})
+                    <p class="text-slate-600 mt-0.5">${escapeHtml(d.summary)}</p>
+                  </li>
+                `).join('')}
+              </ul>`
+            : `<p class="text-xs text-slate-500">Nenhuma falha registrada neste lote.</p>`
+          }
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <strong class="text-slate-900 block mb-1">Observações Técnicas</strong>
+          <p class="text-slate-700">${escapeHtml(record.technicalNotes)}</p>
+          <p class="text-slate-400 mt-2">Inspetor: ${escapeHtml(record.inspectorName)} • Registrado em ${escapeHtml(record.createdAt)}</p>
+        </div>
+      `;
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function deleteRecordById(id) {
+      recordsState = recordsState.filter((r) => r.id !== id);
+      persistRecords();
+      updateKpis();
+      renderHistory();
+      showToast('Registro Removido', 'O protocolo foi excluído do histórico local.', 'info');
+    }
+
+    function clearHistoryRecords() {
+      recordsState = [];
+      persistRecords();
+      updateKpis();
+      renderHistory();
+      showToast('Histórico Limpo', 'Todos os registros locais foram removidos.', 'warning');
+    }
+
+    function exportHistoryJson() {
+      try {
+        const blob = new Blob([JSON.stringify(recordsState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `devolucoes-couro-midori-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Exportação Concluída', 'Arquivo JSON baixado com sucesso.', 'success');
+      } catch (err) {
+        showToast('Erro na Exportação', 'Não foi possível gerar o arquivo JSON.', 'danger');
+      }
+    }
+
+    // Inicialização da aplicação
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDefectOptions();
+      loadRecords();
+      updateKpis();
+      renderHistory();
+
+      if (recordsState.length > 0) {
+        renderReport(recordsState[0]);
+      }
+
+      const form = document.getElementById('inspectionForm');
+      if (form) {
+        form.addEventListener('submit', handleFormSubmit);
+      }
+
+      // Fechar modal ao clicar fora da caixa de diálogo
+      const modal = document.getElementById('detailModal');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            closeDetailModal();
+          }
+        });
+      }
+
+      // Fechar modal com tecla Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          hideToast();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
